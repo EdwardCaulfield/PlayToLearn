@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ContentPage xmlns="http://xamarin.com/schemas/2014/forms" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" x:Class="MusicTrainer2.Advanced_Features">
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" x:Class="MusicTrainer2.Advanced_Features">
     <ContentPage.Content>
         <ScrollView x:Name="xScroll_View" Orientation="Both" HorizontalOptions="Center" VerticalOptions="CenterAndExpand">
             <StackLayout Orientation="Vertical">
@@ -79,6 +79,7 @@
                 <StackLayout x:Name="xLayout_Section_6" Orientation="Vertical" VerticalOptions="Center">
                     <Button x:Name="xSelect_Key_Button" BorderWidth="2" BorderColor="Blue" />
                     <Button x:Name="xReset_Advanced_Features_Button" BorderWidth="2" BorderColor="Red" />
+                    <Button x:Name="xBack_Button" Text="Back" BorderWidth="2" BorderColor="Black" Margin="0,20,0,0" />
                 </StackLayout>
             </StackLayout>
         </ScrollView>

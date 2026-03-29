@@ -1,15 +1,19 @@
 ﻿using System;
 using System.Diagnostics;
 using SkiaSharp;
-using SkiaSharp.Views.Forms;
-using Xamarin.Forms;
+using SkiaSharp.Views.Maui;
+using SkiaSharp.Views.Maui.Controls;
+using Microsoft.Maui;
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.Devices;
+using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 using System.IO;
 using System.Linq;
 using MusicTrainer2.Plugin.InAppBilling;
 using MusicTrainer2.Plugin.InAppBilling.Abstractions;
 using MusicTrainer2.Constants;
-using static Xamarin.Forms.Device;
 using System.Threading.Tasks;
 using System.Globalization;
 
@@ -17,6 +21,8 @@ namespace MusicTrainer2
 {
     public class Global_Functions
     {
+        public static event Action LanguageChanged;
+
         public static bool _Items_Restored = false;
         public static bool _Store_Is_Connected = false;
 
@@ -33,9 +39,9 @@ namespace MusicTrainer2
         public static bool Running_German => Get_Language(Application_Parameters.Preferred_Language_Advanced) == String_Definitions.Supported_Language_German;
         public static bool Running_Chinese => Get_Language(Application_Parameters.Preferred_Language_Advanced) == String_Definitions.Supported_Language_Chinese;
 
-        public static bool Running_On_Android => RuntimePlatform.Equals(String_Definitions.Android_Name);
-        public static bool Running_On_iOS => RuntimePlatform.Equals(String_Definitions.iOS_Name);
-        public static bool Running_On_UWP => RuntimePlatform.Equals(String_Definitions.UWP_Name);
+        public static bool Running_On_Android => DeviceInfo.Platform == DevicePlatform.Android;
+        public static bool Running_On_iOS => DeviceInfo.Platform == DevicePlatform.iOS;
+        public static bool Running_On_UWP => DeviceInfo.Platform == DevicePlatform.WinUI;
 
         public static string Image_Location => Running_On_UWP? String_Definitions.UWP_Assets_Directory : "";
 
@@ -90,7 +96,7 @@ namespace MusicTrainer2
                 pPaint.TextSize = 0.99f * pRadius * pPaint.TextSize / textWidth;
             }
 
-            SKRect mText_Bounds;
+            SKRect mText_Bounds = new SKRect();
             pPaint.MeasureText(pText, ref mText_Bounds);
 
             float xText = pX - mText_Bounds.MidX;
@@ -212,7 +218,7 @@ namespace MusicTrainer2
         {
             Button mButton = new Button()
             {
-                Image = mImage,
+                ImageSource = mImage,
                 BorderWidth = Numeric_Definitions.Default_Button_Border_Width,
                 BorderColor = Structure_Definitions.Button_Border_Color,
                 BackgroundColor = Structure_Definitions.Default_Button_Background_Color
@@ -224,19 +230,19 @@ namespace MusicTrainer2
             return mButton;
         }
 
-        public static void Manage_Subscriptions(object sender, EventArgs e)
+        public static async void Manage_Subscriptions(object sender, EventArgs e)
         {
-            Device.OpenUri(_Apple_Subscription_Management_Link);
+            await Launcher.Default.OpenAsync(_Apple_Subscription_Management_Link);
         }
 
-        public static void Go_To_Privacy_Policy(object sender, EventArgs e)
+        public static async void Go_To_Privacy_Policy(object sender, EventArgs e)
         {
-            Device.OpenUri(_Privacy_Policy_Link);
+            await Launcher.Default.OpenAsync(_Privacy_Policy_Link);
         }
 
-        public static void Go_To_Terms_Of_Use(object sender, EventArgs e)
+        public static async void Go_To_Terms_Of_Use(object sender, EventArgs e)
         {
-            Device.OpenUri(_Terms_Of_Use_Link);
+            await Launcher.Default.OpenAsync(_Terms_Of_Use_Link);
         }
 
         public static async Task<bool> Buy_Feature(int pFeature_ID)
@@ -562,11 +568,11 @@ namespace MusicTrainer2
 
             Localised_Text.Culture = new CultureInfo(pNew_Language);
 
-            DependencyService.Get<ILocalize>().SetLocale(Localised_Text.Culture); // set the Thread for locale-aware methods
+            IPlatformApplication.Current.Services.GetService<ILocalize>().SetLocale(Localised_Text.Culture); // set the Thread for locale-aware methods
             //
             // If we are returning to the device's native language, recover the regional information
             //
-            CultureInfo mSystem_Culture_Info = DependencyService.Get<ILocalize>().GetCurrentCultureInfo();
+            CultureInfo mSystem_Culture_Info = IPlatformApplication.Current.Services.GetService<ILocalize>().GetCurrentCultureInfo();
        
             if (Get_Language(mSystem_Culture_Info.Name) == Get_Language(pNew_Language))
                 Application_Parameters.Preferred_Language_Advanced = mSystem_Culture_Info.Name;
@@ -578,7 +584,7 @@ namespace MusicTrainer2
 
             HomePage._We_Need_To_Reset_Strings = true;
 
-            MessagingCenter.Send<Global_Functions>(this, String_Definitions.Messaging_Language_Change);
+            LanguageChanged?.Invoke();
 
             return pNew_Language_Button;
 

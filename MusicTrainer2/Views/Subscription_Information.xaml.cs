@@ -1,6 +1,6 @@
 ﻿using System;
 using MusicTrainer2.Constants;
-using Xamarin.Forms;
+using Microsoft.Maui; using Microsoft.Maui.Controls; using Microsoft.Maui.Graphics;
 
 namespace MusicTrainer2.Views
 {
@@ -23,6 +23,7 @@ namespace MusicTrainer2.Views
 
             Set_Up_Buttons();
 
+            xBack_Button.Clicked += async (s, e) => await Navigation.PopAsync();
 
         }
 
@@ -118,14 +119,14 @@ namespace MusicTrainer2.Views
 		}
 
 
-		void Go_To_Privacy_Policy(object sender, EventArgs e)
+		async void Go_To_Privacy_Policy(object sender, EventArgs e)
 		{
-            Device.OpenUri(_Privacy_Policy_Link);
+            await Microsoft.Maui.ApplicationModel.Launcher.Default.OpenAsync(_Privacy_Policy_Link);
 		}
 
-		void Go_To_Terms_Of_Use(object sender, EventArgs e)
+		async void Go_To_Terms_Of_Use(object sender, EventArgs e)
 		{
-            Device.OpenUri(_Terms_Of_Use_Link);
+            await Microsoft.Maui.ApplicationModel.Launcher.Default.OpenAsync(_Terms_Of_Use_Link);
 		}
 	}
 }

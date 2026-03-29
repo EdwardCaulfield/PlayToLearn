@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Diagnostics;
 using SkiaSharp;
-using SkiaSharp.Views.Forms;
-using Xamarin.Forms;
+using SkiaSharp.Views.Maui; using SkiaSharp.Views.Maui.Controls;
+using Microsoft.Maui; using Microsoft.Maui.Controls; using Microsoft.Maui.Graphics;
 using MusicTrainer2.Constants;
 
 namespace MusicTrainer2.Instruments
@@ -44,10 +44,10 @@ namespace MusicTrainer2.Instruments
         readonly SKPaint _Empty_Note_Paint;
         readonly SKPaint _Open_Paint;
 
-        static Color _Note_Color = Color.White;
-        static Color _Empty_Note_Color = Color.White;
+        static Color _Note_Color = Colors.White;
+        static Color _Empty_Note_Color = Colors.White;
         static byte _Empty_Note_Transparancy = 200;  // First note on the string is semi-transparent
-        static Color _Open_Color = Color.Black;
+        static Color _Open_Color = Colors.Black;
 
 		public Guitar( )
         {

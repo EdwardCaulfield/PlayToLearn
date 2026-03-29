@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using MusicTrainer2;
-using Xamarin.Forms;
+using Microsoft.Maui; using Microsoft.Maui.Controls; using Microsoft.Maui.Graphics;
 
 namespace MusicTrainer2
 {
@@ -44,9 +44,22 @@ namespace MusicTrainer2
 
 			mList_View.ItemSelected += On_Selection;
 			mList_View.SeparatorVisibility = SeparatorVisibility.Default;
-			mList_View.SeparatorColor = Color.Green;
+			mList_View.SeparatorColor = Colors.Green;
 
-			Content = mList_View;
+			var mBack_Button = new Button
+			{
+				Text = "Back",
+				BorderWidth = 2,
+				BorderColor = Colors.Black,
+				HorizontalOptions = LayoutOptions.Center,
+				Margin = new Thickness(0, 10, 0, 10)
+			};
+			mBack_Button.Clicked += async (s, e) => await Navigation.PopAsync();
+
+			Content = new StackLayout
+			{
+				Children = { mList_View, mBack_Button }
+			};
 
 		}
 

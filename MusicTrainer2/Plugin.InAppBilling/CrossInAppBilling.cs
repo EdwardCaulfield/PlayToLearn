@@ -1,7 +1,8 @@
 ﻿using MusicTrainer2.Plugin.InAppBilling.Abstractions;
 using MusicTrainer2.Plugin.InAppBilling;
+using Microsoft.Maui;
+using Microsoft.Extensions.DependencyInjection;
 using System;
-using Xamarin.Forms;
 
 namespace MusicTrainer2.Plugin.InAppBilling
 {
@@ -36,15 +37,8 @@ namespace MusicTrainer2.Plugin.InAppBilling
 
         static IInAppBilling CreateInAppBilling()
         {
-#if NETSTANDARD1_0
-            return null;
-#else
-#pragma warning disable IDE0022 // Use expression body for methods
-            return DependencyService.Get<IInAppBilling>();
-            //return new InAppBillingImplementation();
-#pragma warning restore IDE0022 // Use expression body for methods
-#endif
-		}
+            return IPlatformApplication.Current?.Services?.GetService<IInAppBilling>();
+        }
 
         internal static Exception NotImplementedInReferenceAssembly() =>
 			new NotImplementedException("This functionality is not implemented in the portable version of this assembly.  You should reference the NuGet package from your main application project in order to reference the platform-specific implementation.");

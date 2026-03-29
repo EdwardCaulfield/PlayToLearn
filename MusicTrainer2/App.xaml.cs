@@ -1,8 +1,6 @@
-﻿using Xamarin.Forms;
+using Microsoft.Maui;
+using Microsoft.Maui.Controls;
 using System.Diagnostics;
-using Microsoft.Azure.Mobile;
-using Microsoft.Azure.Mobile.Analytics;
-using Microsoft.Azure.Mobile.Crashes;
 
 namespace MusicTrainer2
 {
@@ -27,11 +25,6 @@ namespace MusicTrainer2
 		protected override void OnStart()
 		{
 			Debug.WriteLineIf(_Local_Debug, "OnStart");
-
-			MobileCenter.Start("ios=aab61150-764d-41f2-bffa-3a60d7e699dd;" +
-				   "uwp={Your UWP App secret here};" +
-                               "android=619a3ff5-baca-4307-b516-fc8a899b9df4;",
-				   typeof(Analytics), typeof(Crashes));
 		}
 
 		protected override void OnSleep()

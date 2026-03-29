@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using SkiaSharp;
-using SkiaSharp.Views.Forms;
+using SkiaSharp.Views.Maui; using SkiaSharp.Views.Maui.Controls;
 
 namespace MusicTrainer2
 {

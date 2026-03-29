@@ -1,6 +1,6 @@
 ﻿using System;
 using MusicTrainer2.Constants;
-using Xamarin.Forms;
+using Microsoft.Maui; using Microsoft.Maui.Controls; using Microsoft.Maui.Graphics;
 
 namespace MusicTrainer2.Views
 {
@@ -26,6 +26,8 @@ namespace MusicTrainer2.Views
 
 			xTop_Subsciption_Information_Button.Clicked += Show_Feature_Subcription_Information;
 			xBottom_Subscription_Information_Button.Clicked += Show_Feature_Subcription_Information;
+
+			xBack_Button.Clicked += async (s, e) => await Navigation.PopAsync();
 
 		}
 

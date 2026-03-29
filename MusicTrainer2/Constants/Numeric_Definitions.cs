@@ -1,5 +1,5 @@
 ﻿using System;
-using Xamarin.Forms;
+using Microsoft.Maui; using Microsoft.Maui.Controls; using Microsoft.Maui.Graphics;
 
 namespace MusicTrainer2.Constants
 {
@@ -130,23 +130,23 @@ namespace MusicTrainer2.Constants
         const int Instrument_Height_Portrait_UWP_Small = 30;
         const int Instrument_Height_Portrait_UWP_Large = 30;
 
-        const NamedSize Label_Font_Size_iOS_Small = NamedSize.Small;
-        const NamedSize Label_Font_Size_iOS_Large = NamedSize.Medium;
+        const double Label_Font_Size_iOS_Small = 12.0;
+        const double Label_Font_Size_iOS_Large = 14.0;
 
-        const NamedSize Label_Font_Size_Android_Small = NamedSize.Micro;
-        const NamedSize Label_Font_Size_Android_Large = NamedSize.Medium;
+        const double Label_Font_Size_Android_Small = 10.0;
+        const double Label_Font_Size_Android_Large = 14.0;
 
-        const NamedSize Label_Font_Size_UWP_Small = NamedSize.Micro;
-        const NamedSize Label_Font_Size_UWP_Large = NamedSize.Medium;
+        const double Label_Font_Size_UWP_Small = 10.0;
+        const double Label_Font_Size_UWP_Large = 14.0;
 
-        const NamedSize Button_Font_Size_iOS_Small = NamedSize.Small;
-        const NamedSize Button_Font_Size_iOS_Large = NamedSize.Medium;
+        const double Button_Font_Size_iOS_Small = 12.0;
+        const double Button_Font_Size_iOS_Large = 14.0;
 
-        const NamedSize Button_Font_Size_Android_Small = NamedSize.Micro;
-        const NamedSize Button_Font_Size_Android_Large = NamedSize.Medium;
+        const double Button_Font_Size_Android_Small = 10.0;
+        const double Button_Font_Size_Android_Large = 14.0;
 
-        const NamedSize Button_Font_Size_UWP_Small = NamedSize.Micro;
-        const NamedSize Button_Font_Size_UWP_Large = NamedSize.Medium;
+        const double Button_Font_Size_UWP_Small = 10.0;
+        const double Button_Font_Size_UWP_Large = 14.0;
 
         public const int _Instrument_Image_Left_Portrait = 0;
         public const int _Instrument_Image_Top_Portrait = 5;
@@ -209,11 +209,11 @@ namespace MusicTrainer2.Constants
             Global_Functions.OnDevice(Instrument_Height_Portrait_iOS_Large, Instrument_Height_Portrait_Android_Large, Instrument_Height_Portrait_UWP_Large) :
             Global_Functions.OnDevice(Instrument_Height_Portrait_iOS_Small, Instrument_Height_Portrait_Android_Small, Instrument_Height_Portrait_UWP_Small);
 
-        public static NamedSize Label_Font_Size => Boolean_Definitions.Large_Screen ?
+        public static double Label_Font_Size => Boolean_Definitions.Large_Screen ?
             Global_Functions.OnDevice(Label_Font_Size_iOS_Large, Label_Font_Size_Android_Large, Label_Font_Size_UWP_Large) :
             Global_Functions.OnDevice(Label_Font_Size_iOS_Small, Label_Font_Size_Android_Small, Label_Font_Size_UWP_Small);
 
-        public static NamedSize Button_Font_Size => Boolean_Definitions.Large_Screen ? 
+        public static double Button_Font_Size => Boolean_Definitions.Large_Screen ?
             Global_Functions.OnDevice(Button_Font_Size_iOS_Large, Button_Font_Size_Android_Large, Button_Font_Size_UWP_Large) :
             Global_Functions.OnDevice(Button_Font_Size_iOS_Small, Button_Font_Size_Android_Small, Button_Font_Size_UWP_Small);
 
