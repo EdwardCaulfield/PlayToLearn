@@ -3,7 +3,8 @@ using SkiaSharp;
 using SkiaSharp.Views;
 using MusicTrainer2.Constants;
 using MusicTrainer2.Views;
-using Xamarin.Forms;
+using Microsoft.Maui; using Microsoft.Maui.Controls; using Microsoft.Maui.Graphics;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace MusicTrainer2
 {
@@ -22,17 +23,7 @@ namespace MusicTrainer2
         {
             InitializeComponent();
 
-            MessagingCenter.Subscribe<Global_Functions>(this, String_Definitions.Messaging_Language_Change, (sender) => {
-
-                Respond_To_Language_Change();
-
-            });
-
-            MessagingCenter.Subscribe<Subscription_Information>(this, String_Definitions.Messaging_Language_Change, (sender) => {
-
-                Respond_To_Language_Change();
-
-            });
+            Global_Functions.LanguageChanged += Respond_To_Language_Change;
 
             Reset_Strings();
 
@@ -46,6 +37,8 @@ namespace MusicTrainer2
 
 			xTimeout_Limit_Slider.ValueChanged += On_Slider_Change;
 			xStarting_Beats_Slider.ValueChanged += On_Slider_Change;
+
+			xBack_Button.Clicked += async (s, e) => await Navigation.PopAsync();
 
             xSelect_Key_Button.Clicked += Select_Music_Key;
 
@@ -107,7 +100,7 @@ namespace MusicTrainer2
             string mGerman_Flag = String_Definitions.Flag_German;
             string mChinese_Flag = String_Definitions.Flag_Chinese;
 
-            string[] mRegion = DependencyService.Get<ILocalize>().GetCurrentCultureInfo().Name.Split('-');
+            string[] mRegion = IPlatformApplication.Current.Services.GetService<ILocalize>().GetCurrentCultureInfo().Name.Split('-');
 
             if (mRegion.Length > 1)
             {
@@ -242,13 +235,13 @@ namespace MusicTrainer2
 
             xSupported_Languages.ColumnSpacing = Numeric_Definitions.Supported_Language_Grid_Column_Spacing;
 
-            xSupported_Languages.Children.Add(_Language_EN, 0, 0);
-            xSupported_Languages.Children.Add(_Language_DE, 1, 0);
-            xSupported_Languages.Children.Add(_Language_ZH, 2, 0);
+            xSupported_Languages.Add(_Language_EN, 0, 0);
+            xSupported_Languages.Add(_Language_DE, 1, 0);
+            xSupported_Languages.Add(_Language_ZH, 2, 0);
 
-            xSupported_Languages.Children.Add(mEnglish_Label, 0, 1);
-            xSupported_Languages.Children.Add(mGerman_Label, 1, 1);
-            xSupported_Languages.Children.Add(mChinese_Label, 2, 1);
+            xSupported_Languages.Add(mEnglish_Label, 0, 1);
+            xSupported_Languages.Add(mGerman_Label, 1, 1);
+            xSupported_Languages.Add(mChinese_Label, 2, 1);
 
             Set_Current_Language();
 
@@ -258,7 +251,7 @@ namespace MusicTrainer2
         {
             Button mButton = new Button()
             {
-                Image = mImage,
+                ImageSource = mImage,
                 BorderWidth = Numeric_Definitions.Default_Button_Border_Width,
                 BorderColor = Structure_Definitions.Button_Border_Color,
                 BackgroundColor = Structure_Definitions.Default_Button_Background_Color

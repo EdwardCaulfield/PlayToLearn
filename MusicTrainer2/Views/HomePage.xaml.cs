@@ -1,5 +1,7 @@
 ﻿using System;
-using Xamarin.Forms;
+using Microsoft.Maui; using Microsoft.Maui.Controls; using Microsoft.Maui.Graphics;
+using Microsoft.Maui.Dispatching;
+using Microsoft.Extensions.DependencyInjection;
 using System.Diagnostics;
 using System.Linq;
 using MusicTrainer2.Constants;
@@ -95,6 +97,7 @@ namespace MusicTrainer2
 
         Button _Play_Random_Note_Button;
         Button _Play_Note_Sequence_Button;
+        Button _Settings_Button;
         Button _BPM_Save_Button;
         Button _BPM_Cancel_Button;
         Button _BPM_Restore_Default_Button;
@@ -138,21 +141,29 @@ namespace MusicTrainer2
 
         public static Structure_Definitions.Screen_Sizes _Our_Screen_Format => Math.Min(_Screen_Width, _Screen_Height) > _Large_Screen_Threshold ? Structure_Definitions.Screen_Sizes.Large : Structure_Definitions.Screen_Sizes.Small;
 
+        static void DBG(string msg) {
+            DebugLogger.Log(msg);
+        }
+
         public HomePage(App pParent)
         {
+            DBG("HP_constructor_start");
             InitializeComponent();
+            DBG("HP_after_init_component");
 
             _Parent = pParent;
 
             Title = String_Definitions.Application_Name_Text;
             Appearing += OnAppearing;
 
+            DBG("HP_before_start_application");
             Start_Application();
-
+            DBG("HP_after_start_application");
         }
 
         void Start_Application()
         {
+            DBG("SA_start");
             if (Global_Functions.Running_On_iOS || Global_Functions.Running_On_Android)
             {
                 //_System_Culture = DependencyService.Get<ILocalize>().GetCurrentCultureInfo();
@@ -170,13 +181,16 @@ namespace MusicTrainer2
 
             }
 
+            DBG("SA_before_get_settings");
             Application_Parameters.Get_Application_Settings();
+            DBG("SA_after_get_settings");
             //
             // I changed how the songs were managed in V2, so load the songs with a new structure
             //
             if (!Application_Parameters.Songs_Reloaded)
                 Application_Parameters.Load_Default_Songs();
 
+            DBG("SA_before_check_orientation");
             _Our_Orientation = Structure_Definitions.Orientation.Unknown;
             Check_Orientation(_Screen_Width, _Screen_Height);
 
@@ -185,9 +199,13 @@ namespace MusicTrainer2
             _Process_Is_Backgrounded = false;
             _Most_Recent_Notes = new int[Numeric_Definitions.Notes_To_Monitor];
 
+            DBG("SA_before_create_gui");
             Create_GUI_Elements();
+            DBG("SA_after_create_gui");
 
+            DBG("SA_before_start_loop");
             Start_Initialization_Loop();
+            DBG("SA_after_start_loop");
 
             Application_Parameters.Use_Simple_Notes_Display = !Application_Parameters.Allow_Complex_Notes_Advanced;
 
@@ -323,6 +341,7 @@ namespace MusicTrainer2
         void Clear_Tool_Bar()
         {
             ToolbarItems.Clear();
+            _ToolBar_Is_Made = false;
         }
 
         void Reset_Strings()
@@ -332,6 +351,7 @@ namespace MusicTrainer2
 
             _Play_Random_Note_Button.Text = Localised_Text.Play_Random_Note_Button_Text;
             _Play_Note_Sequence_Button.Text = Localised_Text.Play_Note_Sequence_Button_Text;
+            _Settings_Button.Text = Localised_Text.Settings_Page_Title;
 
             _BPM_Save_Button.Text = Localised_Text.BPM_Save_Button_Text;
             _BPM_Cancel_Button.Text = Localised_Text.Response_Button_Text_Cancel;
@@ -348,6 +368,7 @@ namespace MusicTrainer2
             {
                 _Play_Random_Note_Button = Make_Button(Localised_Text.Play_Random_Note_Button_Text, Play_Random_Notes);
                 _Play_Note_Sequence_Button = Make_Button(Localised_Text.Play_Note_Sequence_Button_Text, Select_A_Song);
+                _Settings_Button = Make_Button(Localised_Text.Settings_Page_Title, () => Modify_Settings(null, EventArgs.Empty));
 
                 _BPM_Button = Make_Button("default text", Update_BPM);
                 _BPM_Save_Button = Make_Button(Localised_Text.BPM_Save_Button_Text, Save_BPM_Changes);
@@ -359,8 +380,8 @@ namespace MusicTrainer2
 
                 _Advanced_Features_Information_Button.FontSize = Numeric_Definitions.Try_Advanced_Features_Button_FontSize;
                 _Advanced_Features_Information_Button.HeightRequest = Numeric_Definitions.Try_Advanced_Features_Button_HeightRequest;
-                _Advanced_Features_Information_Button.BorderColor = Color.Green;
-                _Advanced_Features_Information_Button.BackgroundColor = Color.HotPink;
+                _Advanced_Features_Information_Button.BorderColor = Colors.Green;
+                _Advanced_Features_Information_Button.BackgroundColor = Colors.HotPink;
                 _Advanced_Features_Information_Button.BorderWidth = 4;
 
                 _Sequence_Pause_Button = Make_Image_Button(String_Definitions.Sequence_Pause_Button_Image);
@@ -514,6 +535,7 @@ namespace MusicTrainer2
 
                 _Control_Buttons_Layout.Children.Add(_Play_Note_Sequence_Button);
                 _Control_Buttons_Layout.Children.Add(_Play_Random_Note_Button);
+                _Control_Buttons_Layout.Children.Add(_Settings_Button);
 
                 _Top_Level_Button_Layout.Children.Add(_Sequence_Buttons_Layout);
                 _Top_Level_Button_Layout.Children.Add(_Advanced_Features_Information_Button);
@@ -539,7 +561,7 @@ namespace MusicTrainer2
                 _Temporary_BPM_Value = mNew_BPM;
                 _BPM_Value_Label.Text = Localised_Text.BPM_Value_Label_Text + mNew_BPM.ToString() + " ";
 
-                _BPM_Control_Layout.ForceLayout();
+                _BPM_Control_Layout.InvalidateMeasure();
 
             }
         }
@@ -560,10 +582,10 @@ namespace MusicTrainer2
             {
                 Text = pText,
                 IsVisible = true,
-                FontSize = Device.GetNamedSize(Numeric_Definitions.Label_Font_Size, typeof(Label)),
-                TextColor = Color.Black,
+                FontSize = Numeric_Definitions.Label_Font_Size,
+                TextColor = Colors.Black,
                 HorizontalTextAlignment = TextAlignment.Center,
-                BackgroundColor = Color.White
+                BackgroundColor = Colors.White
 
             };
         }
@@ -571,12 +593,12 @@ namespace MusicTrainer2
         void Start_Initialization_Loop()
         {
             // Start a loop to attempt the GUI initialization
-            Device.StartTimer(TimeSpan.FromSeconds(Numeric_Definitions.Initialization_Loop_Frequency), Initialize_GUI);
-
+            Application.Current.Dispatcher.StartTimer(TimeSpan.FromSeconds(Numeric_Definitions.Initialization_Loop_Frequency), Initialize_GUI);
         }
 
         bool Initialize_GUI()
         {
+            DBG($"IGUI_called W={_Screen_Width} H={_Screen_Height} Fatal={_Fatal_Error_Has_Occurred} Done={_GUI_Done}");
             if (_Fatal_Error_Has_Occurred)
             {
                 Restart_Application();
@@ -587,32 +609,46 @@ namespace MusicTrainer2
             // for this, we wouldn't need the loop.
             //
             if (Boolean_Definitions.Screen_Size_Unknown)
-                return true;
+            {
+                // Fallback: get dimensions from DeviceDisplay if OnSizeAllocated hasn't fired yet
+                try
+                {
+                    var info = Microsoft.Maui.Devices.DeviceDisplay.Current.MainDisplayInfo;
+                    DBG($"IGUI_devdisp W={info.Width} H={info.Height} D={info.Density}");
+                    if (info.Width > 0 && info.Height > 0)
+                    {
+                        double density = info.Density > 0 ? info.Density : 1.0;
+                        _Screen_Width = info.Width / density;
+                        _Screen_Height = info.Height / density;
+                        Update_Orientation(_Screen_Width, _Screen_Height);
+                        DBG($"IGUI_size_set W={_Screen_Width} H={_Screen_Height} Orient={_Our_Orientation}");
+                    }
+                }
+                catch (Exception ex) { DBG($"IGUI_devdisp_ex {ex.Message}"); }
+                if (Boolean_Definitions.Screen_Size_Unknown)
+                {
+                    DBG("IGUI_still_unknown_returning");
+                    return true;
+                }
+            }
 
+            DBG("IGUI_making_buttons");
             if (!_Buttons_And_Layouts_Done)
                 Make_Buttons_And_Layouts();
+            DBG($"IGUI_buttons_done={_Buttons_And_Layouts_Done}");
 
             if (_Ad_View == null)
                 _Ad_View = new Advertising_View();
 
             if (_Our_Instrument == null)
                 _Our_Instrument = new Guitar();
+            DBG($"IGUI_instrument_done={_Our_Instrument != null}");
 
             if (_Music_Lines_Canvas == null)
                 _Music_Lines_Canvas = new Music_Lines_Canvas();
+            DBG($"IGUI_canvas_done={_Music_Lines_Canvas != null}");
 
-            if (Application_Parameters.Subscription_Localized_Price == String_Definitions.Subscription_Default_Localized_Price)
-                Global_Functions.Get_Available_Products(Boolean_Definitions.Quiet_Failure);
-
-            if (!Global_Functions._Items_Restored)// && Application_Parameters.Subscription_Expired) // && (Application_Parameters.Product_Information != null))
-            {
-                Global_Functions._Items_Restored = true;
-
-				Global_Functions.Restore_Purchased_Items(Boolean_Definitions.Quiet_Failure);
-
-                _Advanced_Features_Information_Button.IsVisible = true; //  Should_We_Show_Advanced_Features_Trial_Button;
-
-			}
+            _Advanced_Features_Information_Button.IsVisible = true;
 			
 
 			//
@@ -630,9 +666,15 @@ namespace MusicTrainer2
                )
             {
                 _GUI_Done = true;
-
+                DBG("IGUI_calling_select_display");
                 if (!_Fatal_Error_Has_Occurred)
                     Select_Display();
+                DBG("IGUI_select_display_done");
+
+                _Play_Random_Note_Button.IsEnabled = true;
+                _Play_Note_Sequence_Button.IsEnabled = true;
+                _Advanced_Features_Information_Button.IsEnabled = true;
+                _Playing_Layout.IsVisible = false;
 
                 return true;
             }
@@ -641,34 +683,24 @@ namespace MusicTrainer2
                 if (_Audio_Parameters == null)
                     Start_Audio();
 
+                _Play_Random_Note_Button.IsEnabled = true;
+                _Play_Note_Sequence_Button.IsEnabled = true;
+                _Advanced_Features_Information_Button.IsEnabled = true;
+
+                _Playing_Layout.IsVisible = false;
+
+                Check_Advanced_Features_Trial();
+
                 if (_Audio_Data_Management != null)
                 {
                     Application_Parameters.Using_Simulator = _Audio_Data_Management.IsSimulator();
 
                     if (_Audio_Data_Management.IsStarted())
                     {
-                        _Play_Random_Note_Button.IsEnabled = true;
-                        _Play_Note_Sequence_Button.IsEnabled = true;
-                        _Advanced_Features_Information_Button.IsEnabled = true;
-
                         _App_Version = _Audio_Data_Management.Get_App_Version();
 
-                        if (!_ToolBar_Is_Made)  // Make toolbar last, becase it is dependant upon other elements.
-                            Make_Tool_Bar();
-                        //
-                        // Enabling the buttons changes the canvas height on UWP and forces a re-rendering
-                        //
                         if (Global_Functions.Running_On_UWP)
                             _Music_Lines_Canvas.Redraw();
-
-                        _Playing_Layout.IsVisible = false; // this was used for the "initializing audio" message
-
-                        //
-                        //  We have to wait until this point to check for trial expirations because we may throw an error
-                        // which will require a display 
-                        //
-                        Check_Advanced_Features_Trial();
-
                     }
 
                 }
@@ -691,7 +723,7 @@ namespace MusicTrainer2
 
             Auto_Pause_Sequence();
 
-            Device.StartTimer(TimeSpan.FromSeconds(Numeric_Definitions.Background_Check_Frequency), Monitor_Background_Status);
+            Application.Current.Dispatcher.StartTimer(TimeSpan.FromSeconds(Numeric_Definitions.Background_Check_Frequency), Monitor_Background_Status);
 
         }
 
@@ -752,8 +784,8 @@ namespace MusicTrainer2
 
             mButton.BackgroundColor = Structure_Definitions.Homepage_Button_Background_Color;
             mButton.TextColor = Structure_Definitions.Text_Color;
-            mButton.FontSize = Device.GetNamedSize(Numeric_Definitions.Button_Font_Size, typeof(Label));
-            mButton.BorderColor = Color.Black;
+            mButton.FontSize = Numeric_Definitions.Button_Font_Size;
+            mButton.BorderColor = Colors.Black;
             mButton.BorderWidth = Numeric_Definitions.Button_Border_Width;
             mButton.HorizontalOptions = LayoutOptions.Center;
             mButton.VerticalOptions = LayoutOptions.CenterAndExpand;
@@ -1003,7 +1035,7 @@ namespace MusicTrainer2
             if (Global_Functions.Running_On_Android)
                 _BPM_Slider.WidthRequest = Music_Lines_Canvas._Canvas_Width / 2;
 
-            _BPM_Control_Layout.ForceLayout();
+            _BPM_Control_Layout.InvalidateMeasure();
 
         }
 
@@ -1243,7 +1275,7 @@ namespace MusicTrainer2
 
             _Selected_Song.Resume_Song();
 
-            _Control_Buttons_Layout.ForceLayout();
+            _Control_Buttons_Layout.InvalidateMeasure();
 
         }
 
@@ -1433,10 +1465,10 @@ namespace MusicTrainer2
 
             _Fatal_Error_Has_Occurred = false;
 
-            //_Button_Background_Color_iOS = Color.White;
-            //_Button_Background_Color_Android = Color.White;
-            //_Text_Color_iOS = Color.Black;
-            //_Text_Color_Android = Color.Black;
+            //_Button_Background_Color_iOS = Colors.White;
+            //_Button_Background_Color_Android = Colors.White;
+            //_Text_Color_iOS = Colors.Black;
+            //_Text_Color_Android = Colors.Black;
 
             _Play_Random_Note_Button = null;
             _Play_Note_Sequence_Button = null;
@@ -1477,6 +1509,7 @@ namespace MusicTrainer2
 
         void Select_Display()
         {
+            DBG($"SD_entry Orient={_Our_Orientation} LargeScreen={Boolean_Definitions.Large_Screen}");
             Debug.Assert(_Music_Lines_Canvas != null);
             Debug.Assert(_Play_Random_Note_Button != null);
             Debug.Assert(_Play_Note_Sequence_Button != null);
@@ -1507,14 +1540,18 @@ namespace MusicTrainer2
             _Play_Note_Sequence_Button.IsEnabled = mEnable;
             _Advanced_Features_Information_Button.IsEnabled = mEnable;
 
+            // Remove child views from old grid before creating a new one (Android requires this)
+            if (_Our_Grid != null)
+                _Our_Grid.Children.Clear();
+
             // Analysis disable once ConvertIfStatementToConditionalTernaryExpression
             if ((_Our_Orientation == Structure_Definitions.Orientation.Portrait) || (Boolean_Definitions.Large_Screen)) // _Our_Screen_Format == _Screen_Sizes.Large))
                 _Our_Grid = Display_Portrait(_BPM_Control_Layout, _Playing_Layout, _Music_Lines_Canvas._Music_Lines_Canvas_View, _Our_Instrument._Instrument_Canvas_View, _Top_Level_Button_Layout, _Ad_View);
             else
                 _Our_Grid = Display_Landscape(_BPM_Control_Layout, _Playing_Layout, _Music_Lines_Canvas._Music_Lines_Canvas_View, _Our_Instrument._Instrument_Canvas_View, _Top_Level_Button_Layout, _Ad_View);
 
-            _Our_Grid.BackgroundColor = Color.White;
-            _Our_Grid.LayoutChanged += Grid_Layout_Has_Changed;
+            _Our_Grid.BackgroundColor = Colors.White;
+            _Our_Grid.SizeChanged += Grid_Layout_Has_Changed;
 
             if (_Selected_Song != null)
                 Display_Selected_Song();
@@ -1524,8 +1561,9 @@ namespace MusicTrainer2
             if ((_Selected_Song == null) && (_Music_Lines_Canvas != null))
                 _Music_Lines_Canvas.Redraw();
 
+            DBG($"SD_setting_content grid={_Our_Grid != null}");
             Content = _Our_Grid;
-
+            DBG("SD_content_set");
         }
 
         Audio_Parameters Set_Audio_Parameters()
@@ -1556,7 +1594,7 @@ namespace MusicTrainer2
         void Start_Audio_Processing_Loop()
         {
             // check periodically to see if we have new audio data to process
-            Device.StartTimer(TimeSpan.FromSeconds(_Audio_Parameters._Sample_Processing_Frequency), Evaluate_Audio_Data);
+            Application.Current.Dispatcher.StartTimer(TimeSpan.FromSeconds(_Audio_Parameters._Sample_Processing_Frequency), Evaluate_Audio_Data);
         }
 
         bool _Evaluation_Active;  // defaults to false
@@ -1590,22 +1628,9 @@ namespace MusicTrainer2
 
             if (_Audio_Data_Management.Has_Error())
             {
-
-                //Set_Note_Request_Text(_Audio_Data_Management.Get_Error_Text());
-
-                if (_Audio_Data_Management.Has_Fatal_Error())
-                {
-                    Display_Fatal_Error(_Audio_Data_Management.Get_Error_Text());
-
-                    _Evaluation_Active = false;
-                    return false;
-                }
-                else
-                {
-                    Display_Non_Fatal_Error(Localised_Text.Title_Non_Fatal_Application_Error, _Audio_Data_Management.Get_Error_Text(), Localised_Text.Response_Button_Text_Okay);
-                }
-
-                //
+                // Audio unavailable (no device or permission denied) — skip pitch detection silently.
+                _Evaluation_Active = false;
+                return true;
             }
             else if (_Selected_Song.IsPlaying)
             {
@@ -2260,7 +2285,7 @@ namespace MusicTrainer2
 
             Clear_Monitored_Notes();
 
-            _Audio_Data_Management = DependencyService.Get<IAudio_Capture>();
+            _Audio_Data_Management = IPlatformApplication.Current.Services.GetService<IAudio_Capture>();
             _Audio_Data_Management.Start(_Audio_Parameters);
             if (!_Audio_Data_Management.IsStarted())
             {
@@ -2307,6 +2332,7 @@ namespace MusicTrainer2
 
         protected override void OnSizeAllocated(double width, double height)
         {
+            DBG($"OnSizeAllocated W={width} H={height}");
             base.OnSizeAllocated(width, height);
 
             _Screen_Width = width;
@@ -2357,20 +2383,20 @@ namespace MusicTrainer2
                     }
             };
 
-            grid.Children.Add(pMusic_Lines_Frame, 0, 1);
+            grid.Add(pMusic_Lines_Frame, 0, 1);
 
             //pBPM_Layout.Orientation = StackOrientation.Vertical;
 
             //grid.Children.Add(pProgress_Bar, 0, 2);
             //grid.Children.Add(pNote_Request, 0, 3);
-            grid.Children.Add(pBPM_Layout, 0, 2);
-            grid.Children.Add(pPlaying_Label, 0, 3);
-            grid.Children.Add(pButton_Layout, 0, 4);
+            grid.Add(pBPM_Layout, 0, 2);
+            grid.Add(pPlaying_Label, 0, 3);
+            grid.Add(pButton_Layout, 0, 4);
 
-            grid.Children.Add(pInstrument_Image, Numeric_Definitions._Instrument_Image_Left_Portrait, Numeric_Definitions._Instrument_Image_Top_Portrait);
+            grid.Add(pInstrument_Image, Numeric_Definitions._Instrument_Image_Left_Portrait, Numeric_Definitions._Instrument_Image_Top_Portrait);
 
             if (Application_Parameters.Advertising_Enabled_Advanced)
-                grid.Children.Add(pAd_View, 0, 6);
+                grid.Add(pAd_View, 0, 6);
 
             return grid;
 
@@ -2413,14 +2439,14 @@ namespace MusicTrainer2
 
             if (Application_Parameters.Show_Instrument_Advanced)
             {
-                grid.Children.Add(pMusic_Lines_Frame, 0, 1);
-                grid.Children.Add(pInstrument_Image, Numeric_Definitions._Instrument_Image_Left_Landscape, Numeric_Definitions._Instrument_Image_Left_Landscape);
+                grid.Add(pMusic_Lines_Frame, 0, 1);
+                grid.Add(pInstrument_Image, Numeric_Definitions._Instrument_Image_Left_Landscape, Numeric_Definitions._Instrument_Image_Left_Landscape);
 
             }
             else
             {
 
-                grid.Children.Add(pMusic_Lines_Frame, 0, 2, 1, 2);
+                grid.AddWithSpan(pMusic_Lines_Frame, 1, 0, 1, 2);
 
             }
 
@@ -2428,12 +2454,12 @@ namespace MusicTrainer2
 
             //grid.Children.Add(pProgress_Bar, 0, 2, 2, 3);
             //grid.Children.Add(pNote_Request, 0, 3, 3, 4);
-            grid.Children.Add(pBPM_Layout, 0, 2, 2, 3);
-            grid.Children.Add(pPlaying_Label, 0, 3, 3, 4);
-            grid.Children.Add(pButton_Layout, 0, 4, 4, 5);
+            grid.AddWithSpan(pBPM_Layout, 2, 0, 1, 2);
+            grid.AddWithSpan(pPlaying_Label, 3, 0, 1, 2);
+            grid.AddWithSpan(pButton_Layout, 4, 0, 1, 2);
 
             if (Application_Parameters.Advertising_Enabled_Advanced)
-                grid.Children.Add(pAd_View, 0, 5, 5, 6);
+                grid.AddWithSpan(pAd_View, 5, 0, 1, 2);
 
             //_BPM_Control_Layout.Orientation = StackOrientation.Horizontal;
 

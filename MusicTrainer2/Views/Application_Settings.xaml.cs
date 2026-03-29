@@ -1,5 +1,5 @@
 ﻿using System;
-using Xamarin.Forms;
+using Microsoft.Maui; using Microsoft.Maui.Controls; using Microsoft.Maui.Graphics;
 //using System.Diagnostics;
 //using System.Threading.Tasks;
 //using Plugin.InAppBilling;
@@ -19,17 +19,7 @@ namespace MusicTrainer2
 
             InitializeComponent();
 
-            MessagingCenter.Subscribe<Global_Functions>(this, String_Definitions.Messaging_Language_Change, (sender) => {
-
-                Respond_To_Language_Change();
-
-            });
-
-            MessagingCenter.Subscribe<Subscription_Information>(this, String_Definitions.Messaging_Language_Change, (sender) => {
-
-                Respond_To_Language_Change();
-
-            });
+            Global_Functions.LanguageChanged += Respond_To_Language_Change;
 
             Reset_Strings();
 
@@ -47,6 +37,8 @@ namespace MusicTrainer2
 
             xPrivacy_Policy_Button.Clicked += Global_Functions.Go_To_Privacy_Policy;
             xTerms_Of_Use_Button.Clicked += Global_Functions.Go_To_Terms_Of_Use;
+
+            xBack_Button.Clicked += async (s, e) => await Navigation.PopAsync();
 
             xTimeout_Limit_Slider.Maximum = Application_Parameters.Maximum_Timeout_Limit;
             xTimeout_Limit_Slider.Minimum = Application_Parameters.Minimum_Timeout_Limit;

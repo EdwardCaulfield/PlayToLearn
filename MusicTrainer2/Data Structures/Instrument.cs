@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Diagnostics;
 using SkiaSharp;
-using SkiaSharp.Views.Forms;
-using Xamarin.Forms;
+using SkiaSharp.Views.Maui; using SkiaSharp.Views.Maui.Controls;
+using Microsoft.Maui; using Microsoft.Maui.Controls; using Microsoft.Maui.Graphics;
 
 namespace MusicTrainer2
 {

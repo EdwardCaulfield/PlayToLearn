@@ -1,6 +1,7 @@
 ﻿using System;
 //using CocosSharp;
-using Xamarin.Forms;
+using Microsoft.Maui; using Microsoft.Maui.Controls; using Microsoft.Maui.Graphics;
+using Microsoft.Maui.Controls.Compatibility;
 using System.Diagnostics;
 using System.Collections.Generic;
 
@@ -49,16 +50,16 @@ namespace MusicTrainer2
         public RelativeLayout _Music_Lines_Layout { get; protected set; }
 
         Color _Fill_Color;
-        Color _Fill_Color_iOS = Color.Black;
-        Color _Fill_Color_Android = Color.Black;
+        Color _Fill_Color_iOS = Colors.Black;
+        Color _Fill_Color_Android = Colors.Black;
 
         Color _Button_Background_Color;
-        Color _Button_Background_Color_iOS = Color.White;
-        Color _Button_Background_Color_Android = Color.White;
+        Color _Button_Background_Color_iOS = Colors.White;
+        Color _Button_Background_Color_Android = Colors.White;
 
         Color _Text_Color;
-        Color _Text_Color_iOS = Color.Black;
-        Color _Text_Color_Android = Color.Black;
+        Color _Text_Color_iOS = Colors.Black;
+        Color _Text_Color_Android = Colors.Black;
 
         Button _Shrink_Button;
         Button _Grow_Button;
@@ -133,7 +134,7 @@ namespace MusicTrainer2
         const double _Vertical_Bar_Width_Android_Small = 1;
 
         double _Vertical_Bar_Height;
-        Color _Vertical_Bar_Color = Color.Black;
+        Color _Vertical_Bar_Color = Colors.Black;
         double _Vertical_Bar_Y_Constraint;
 
         const double _Note_Image_Default_Height = 7;
@@ -324,7 +325,7 @@ namespace MusicTrainer2
 
             _Music_Lines_Layout = new RelativeLayout()
             {
-                BackgroundColor = Color.White,
+                BackgroundColor = Colors.White,
             };
 
             //cMusic_Lines_Layout.LayoutChanged += Layout_Changed;
@@ -334,7 +335,7 @@ namespace MusicTrainer2
                 Text = "-",
                 BackgroundColor = _Button_Background_Color,
                 TextColor = _Text_Color,
-                BorderColor = Color.Black
+                BorderColor = Colors.Black
             };
             _Shrink_Button.Clicked += On_Shrink_Click;
 

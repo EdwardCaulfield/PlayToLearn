@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using Xamarin.Forms;
-using Plugin.Settings;
-using Plugin.Settings.Abstractions;
+using Microsoft.Maui;
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.Storage;
+using Microsoft.Extensions.DependencyInjection;
 using MusicTrainer2.Constants;
 using System.Linq;
 using System.Diagnostics;
@@ -12,21 +13,13 @@ namespace MusicTrainer2
 {
     public class Application_Parameters
     {    
-        static ISettings AppSettings
-        {
-            get
-            {
-                return CrossSettings.Current;
-            }
-        }
-
-		const string Using_Simulator_ID = "Using_Simulator_Flag";
+        const string Using_Simulator_ID = "Using_Simulator_Flag";
         const bool Using_Simulator_Default = false;
 
 		static public bool Using_Simulator
 		{
-            get { return AppSettings.GetValueOrDefault(Using_Simulator_ID, Using_Simulator_Default); }
-            set { AppSettings.AddOrUpdateValue(Using_Simulator_ID, value); }
+            get { return Preferences.Default.Get(Using_Simulator_ID, Using_Simulator_Default); }
+            set { Preferences.Default.Set(Using_Simulator_ID, value); }
 		}
 
         const string Preferred_Language_ID = "Preferred_Language_Flag";
@@ -35,8 +28,8 @@ namespace MusicTrainer2
 
 		static public string Preferred_Language_Advanced
         {
-            get { return AppSettings.GetValueOrDefault(Preferred_Language_ID, Preferred_Language_After_Trial); }
-            set { AppSettings.AddOrUpdateValue(Preferred_Language_ID, value); }
+            get { return Preferences.Default.Get(Preferred_Language_ID, Preferred_Language_After_Trial); }
+            set { Preferences.Default.Set(Preferred_Language_ID, value); }
         }
 
         const string Allow_Complex_Notes_Advanced_ID = "Allow_Complex_Notes_Flag";
@@ -45,8 +38,8 @@ namespace MusicTrainer2
 
         static public bool Allow_Complex_Notes_Advanced
         {
-            get { return AppSettings.GetValueOrDefault(Allow_Complex_Notes_Advanced_ID, Allow_Complex_Notes_Advanced_After_Trial); }
-            set { AppSettings.AddOrUpdateValue(Allow_Complex_Notes_Advanced_ID, value); }
+            get { return Preferences.Default.Get(Allow_Complex_Notes_Advanced_ID, Allow_Complex_Notes_Advanced_After_Trial); }
+            set { Preferences.Default.Set(Allow_Complex_Notes_Advanced_ID, value); }
         }
 
         static public bool Default_Auto_Repeat_Value;
@@ -57,8 +50,8 @@ namespace MusicTrainer2
 
 		static public bool Lenient_Note_Identification_Advanced
         {
-            get { return AppSettings.GetValueOrDefault(Lenient_Note_Identificatoin_Advanced_ID, Lenient_Note_Identification_Advanced_After_Trial); }
-            set { AppSettings.AddOrUpdateValue(Lenient_Note_Identificatoin_Advanced_ID, value); }
+            get { return Preferences.Default.Get(Lenient_Note_Identificatoin_Advanced_ID, Lenient_Note_Identification_Advanced_After_Trial); }
+            set { Preferences.Default.Set(Lenient_Note_Identificatoin_Advanced_ID, value); }
         }
 
         const string Show_Time_Signature_Standard_ID = "Show_Time_Signature_Flag";
@@ -66,8 +59,8 @@ namespace MusicTrainer2
 
         static public bool Show_Time_Signature_Standard
         {
-            get { return AppSettings.GetValueOrDefault(Show_Time_Signature_Standard_ID, Show_Time_Signature_Standard_Default); }
-            set { AppSettings.AddOrUpdateValue(Show_Time_Signature_Standard_ID, value); }
+            get { return Preferences.Default.Get(Show_Time_Signature_Standard_ID, Show_Time_Signature_Standard_Default); }
+            set { Preferences.Default.Set(Show_Time_Signature_Standard_ID, value); }
         }
 
         const string Random_Notes_BPM_Internal_ID = "Random_Notes_BPM_Flag";
@@ -75,8 +68,8 @@ namespace MusicTrainer2
 
         static public int Random_Notes_BPM_Internal
         {
-            get { return AppSettings.GetValueOrDefault(Random_Notes_BPM_Internal_ID, Random_Notes_BPM_Internal_Default); }
-            set { AppSettings.AddOrUpdateValue(Random_Notes_BPM_Internal_ID, value); }
+            get { return Preferences.Default.Get(Random_Notes_BPM_Internal_ID, Random_Notes_BPM_Internal_Default); }
+            set { Preferences.Default.Set(Random_Notes_BPM_Internal_ID, value); }
         }
 
         const string Show_Played_Note_Advanced_ID = "Show_Played_Note_Flag";
@@ -85,8 +78,8 @@ namespace MusicTrainer2
 
 		static public bool Show_Played_Note_Advanced
         {
-            get { return AppSettings.GetValueOrDefault(Show_Played_Note_Advanced_ID, Show_Played_Note_Advanced_After_Trial); }
-            set { AppSettings.AddOrUpdateValue(Show_Played_Note_Advanced_ID, value); }
+            get { return Preferences.Default.Get(Show_Played_Note_Advanced_ID, Show_Played_Note_Advanced_After_Trial); }
+            set { Preferences.Default.Set(Show_Played_Note_Advanced_ID, value); }
         }
 
         const string Random_Music_Keys_Enabled_Advanced_ID = "Random_Music_Keys_Enabled_Flag";
@@ -95,8 +88,8 @@ namespace MusicTrainer2
 
 		static public bool Random_Music_Keys_Enabled_Advanced
         {
-            get { return AppSettings.GetValueOrDefault(Random_Music_Keys_Enabled_Advanced_ID, Random_Music_Keys_Enabled_Advanced_After_Trial); }
-            set { AppSettings.AddOrUpdateValue(Random_Music_Keys_Enabled_Advanced_ID, value); }
+            get { return Preferences.Default.Get(Random_Music_Keys_Enabled_Advanced_ID, Random_Music_Keys_Enabled_Advanced_After_Trial); }
+            set { Preferences.Default.Set(Random_Music_Keys_Enabled_Advanced_ID, value); }
         }
 
         public static bool Advanced_Features_Trial_Running => Advanced_Features_Trial_Started && !Advanced_Features_Trial_Expired;
@@ -106,26 +99,24 @@ namespace MusicTrainer2
 
 		static public bool Advanced_Features_Trial_Completed
 		{
-            get { return AppSettings.GetValueOrDefault(Advanced_Features_Trial_Completed_ID, Advanced_Features_Trial_Completed_Default); }
-			set { AppSettings.AddOrUpdateValue(Advanced_Features_Trial_Completed_ID, value); }
+            get { return Preferences.Default.Get(Advanced_Features_Trial_Completed_ID, Advanced_Features_Trial_Completed_Default); }
+			set { Preferences.Default.Set(Advanced_Features_Trial_Completed_ID, value); }
 		}
 
-        const string Advanced_Features_Permanently_Enabled_ID = "Advanced_Features_Permenantly_Enabled_Flag";
-        const bool Advanced_Features_Permanently_Enabled_Default = false;
-
+        // Billing removed — advanced features are always enabled.
         static public bool Advanced_Features_Permanently_Enabled
-		{
-			get { return AppSettings.GetValueOrDefault(Advanced_Features_Permanently_Enabled_ID, Advanced_Features_Permanently_Enabled_Default); }
-			set { AppSettings.AddOrUpdateValue(Advanced_Features_Permanently_Enabled_ID, value); }
-		}
+        {
+            get { return true; }
+            set { }  // no-op
+        }
 
         const string Advanced_Features_Last_Notification_Date_ID = "Advanced_Features_Last_Notification_Date_Flag";
         static DateTime Advanced_Features_Last_Notification_Date_Default = DateTime.MinValue;
 
 		static public DateTime Advanced_Features_Last_Notification_Date
 		{
-            get { return AppSettings.GetValueOrDefault(Advanced_Features_Last_Notification_Date_ID, Advanced_Features_Last_Notification_Date_Default); }
-            set { AppSettings.AddOrUpdateValue(Advanced_Features_Last_Notification_Date_ID, value); }
+            get { return Preferences.Default.Get(Advanced_Features_Last_Notification_Date_ID, Advanced_Features_Last_Notification_Date_Default); }
+            set { Preferences.Default.Set(Advanced_Features_Last_Notification_Date_ID, value); }
 		}
 		
         public const double Advanced_Features_Trial_Duration = 7;  // in calendar days
@@ -136,8 +127,8 @@ namespace MusicTrainer2
 
         static public DateTime Advanced_Features_Trial_End_Date
         {
-            get { return AppSettings.GetValueOrDefault(Advanced_Features_Trial_End_Date_ID, Advanced_Features_Trial_End_Date_Default); }
-            set { AppSettings.AddOrUpdateValue(Advanced_Features_Trial_End_Date_ID, value); }
+            get { return Preferences.Default.Get(Advanced_Features_Trial_End_Date_ID, Advanced_Features_Trial_End_Date_Default); }
+            set { Preferences.Default.Set(Advanced_Features_Trial_End_Date_ID, value); }
         }
 
         const string Advanced_Options_Trial_Start_Date_ID = "Advanced_Options_Trial_Start_Date_Flag";
@@ -145,8 +136,8 @@ namespace MusicTrainer2
 
         static public DateTime Advanced_Features_Trial_Start_Date
         {
-            get { return AppSettings.GetValueOrDefault(Advanced_Options_Trial_Start_Date_ID, Advanced_Options_Trial_Start_Date_Default); }
-            set { AppSettings.AddOrUpdateValue(Advanced_Options_Trial_Start_Date_ID, value); }
+            get { return Preferences.Default.Get(Advanced_Options_Trial_Start_Date_ID, Advanced_Options_Trial_Start_Date_Default); }
+            set { Preferences.Default.Set(Advanced_Options_Trial_Start_Date_ID, value); }
         }
 
         const string Advanced_Features_Trial_Started_ID = "Advanced_Features_Trial_Started_Flag";
@@ -154,8 +145,8 @@ namespace MusicTrainer2
 
         static public bool Advanced_Features_Trial_Started
         {
-            get { return AppSettings.GetValueOrDefault(Advanced_Features_Trial_Started_ID, Advanced_Features_Trial_Started_Default); }
-            set { AppSettings.AddOrUpdateValue(Advanced_Features_Trial_Started_ID, value); }
+            get { return Preferences.Default.Get(Advanced_Features_Trial_Started_ID, Advanced_Features_Trial_Started_Default); }
+            set { Preferences.Default.Set(Advanced_Features_Trial_Started_ID, value); }
         }
 
 		//public static In_App_Billing_Product[] Product_Information;
@@ -165,8 +156,8 @@ namespace MusicTrainer2
 
 		static public string Subscription_Localized_Price
 		{
-            get { return AppSettings.GetValueOrDefault(Subscription_Localized_Price_ID, Subscription_Localized_Price_Default); }
-            set { AppSettings.AddOrUpdateValue(Subscription_Localized_Price_ID, value); }
+            get { return Preferences.Default.Get(Subscription_Localized_Price_ID, Subscription_Localized_Price_Default); }
+            set { Preferences.Default.Set(Subscription_Localized_Price_ID, value); }
 		}
 
 		public static bool Subscription_Restored = false;
@@ -177,8 +168,8 @@ namespace MusicTrainer2
 
         static public DateTime Subscription_Expiration_Date
 		{
-            get { return AppSettings.GetValueOrDefault(Subscription_Expiration_Date_ID, Subscription_Expiration_Date_Default); }
-            set { AppSettings.AddOrUpdateValue(Subscription_Expiration_Date_ID, value); }
+            get { return Preferences.Default.Get(Subscription_Expiration_Date_ID, Subscription_Expiration_Date_Default); }
+            set { Preferences.Default.Set(Subscription_Expiration_Date_ID, value); }
 		}
 
 		const string Subscription_Running_ID = "Subscription_Running_Enabled_Flag";
@@ -186,8 +177,8 @@ namespace MusicTrainer2
 
         static public bool Advanced_Features_Subscription_Running
         {
-            get { return AppSettings.GetValueOrDefault(Subscription_Running_ID, Subscription_Running_Default); }
-            set { AppSettings.AddOrUpdateValue(Subscription_Running_ID, value); }
+            get { return Preferences.Default.Get(Subscription_Running_ID, Subscription_Running_Default); }
+            set { Preferences.Default.Set(Subscription_Running_ID, value); }
         }
 
         public static void Reset_Advanced_Features_Trial_Dates()
@@ -209,18 +200,15 @@ namespace MusicTrainer2
 
         static public bool Songs_Reloaded
         {
-            get { return AppSettings.GetValueOrDefault(Songs_Reloaded_ID, Songs_Reloaded_Default); }
-            set { AppSettings.AddOrUpdateValue(Songs_Reloaded_ID, value); }
+            get { return Preferences.Default.Get(Songs_Reloaded_ID, Songs_Reloaded_Default); }
+            set { Preferences.Default.Set(Songs_Reloaded_ID, value); }
         }
 
-        const string Advertising_Enabled_ID = "Advertising_Enabled_Flag";
-        const bool Advertising_Enabled_Default = false;
-        const bool Advertising_Enabled_After_Trial = true;
-
+        // Billing removed — ads always disabled.
         static public bool Advertising_Enabled_Advanced
         {
-            get { return AppSettings.GetValueOrDefault(Advertising_Enabled_ID, Advertising_Enabled_After_Trial); }
-            set { AppSettings.AddOrUpdateValue(Advertising_Enabled_ID, value); }
+            get { return false; }
+            set { }  // no-op
         }
 
         const string Use_Simple_Notes_Display_ID = "Use_Simple_Notes_Display_Flag";
@@ -228,8 +216,8 @@ namespace MusicTrainer2
 
         static public bool Use_Simple_Notes_Display
         {
-            get { return AppSettings.GetValueOrDefault(Use_Simple_Notes_Display_ID, Use_Simple_Notes_Display_Default); }
-            set { AppSettings.AddOrUpdateValue(Use_Simple_Notes_Display_ID, value); }
+            get { return Preferences.Default.Get(Use_Simple_Notes_Display_ID, Use_Simple_Notes_Display_Default); }
+            set { Preferences.Default.Set(Use_Simple_Notes_Display_ID, value); }
         }
 
         const string Use_Timer_ID = "Use_Timer_Flag";
@@ -239,8 +227,8 @@ namespace MusicTrainer2
         static public bool Use_Song_Timing => !Use_Timer_Advanced;
         static public bool Use_Timer_Advanced
         {
-            get { return AppSettings.GetValueOrDefault(Use_Timer_ID, Use_Timer_Default); }
-            set { AppSettings.AddOrUpdateValue(Use_Timer_ID, value); }
+            get { return Preferences.Default.Get(Use_Timer_ID, Use_Timer_Default); }
+            set { Preferences.Default.Set(Use_Timer_ID, value); }
         }
 
         public const int Minimum_Starting_Beats = 1;
@@ -251,8 +239,8 @@ namespace MusicTrainer2
 
         static public int Starting_Beats_Advanced
         {
-            get { return AppSettings.GetValueOrDefault(Starting_Beats_ID, Default_Starting_Beats); }
-            set { AppSettings.AddOrUpdateValue(Starting_Beats_ID, (int)value); }
+            get { return Preferences.Default.Get(Starting_Beats_ID, Default_Starting_Beats); }
+            set { Preferences.Default.Set(Starting_Beats_ID, (int)value); }
         }
 
         const string Current_Key_ID = "Current_Key_Flag";
@@ -260,8 +248,8 @@ namespace MusicTrainer2
 
         static public int Current_Key
         {
-            get { return AppSettings.GetValueOrDefault(Current_Key_ID, Default_Key_As_Int); }
-            set { AppSettings.AddOrUpdateValue(Current_Key_ID, (int)value); }
+            get { return Preferences.Default.Get(Current_Key_ID, Default_Key_As_Int); }
+            set { Preferences.Default.Set(Current_Key_ID, (int)value); }
         }
 
         const string Show_Key_ID = "Show_Key_Flag";
@@ -269,8 +257,8 @@ namespace MusicTrainer2
 
         static public bool Show_Key_Standard
         {
-            get { return AppSettings.GetValueOrDefault(Show_Key_ID, Show_Key_Flag_Default); }
-            set { AppSettings.AddOrUpdateValue(Show_Key_ID, value); }
+            get { return Preferences.Default.Get(Show_Key_ID, Show_Key_Flag_Default); }
+            set { Preferences.Default.Set(Show_Key_ID, value); }
         }
 
         const string Show_Instrument_ID = "Show_Instrument_Flag";
@@ -279,8 +267,8 @@ namespace MusicTrainer2
 
         static public bool Show_Instrument_Advanced
         {
-            get { return AppSettings.GetValueOrDefault(Show_Instrument_ID, Show_Instrument_Default); }
-            set { AppSettings.AddOrUpdateValue(Show_Instrument_ID, value); }
+            get { return Preferences.Default.Get(Show_Instrument_ID, Show_Instrument_Default); }
+            set { Preferences.Default.Set(Show_Instrument_ID, value); }
         }
 
         const string Show_Note_Request_Hint_ID = "Show_Note_Request_Hint_Flag";
@@ -288,8 +276,8 @@ namespace MusicTrainer2
 
         static public bool Show_Note_Request_Hint_Advanced
         {
-            get { return AppSettings.GetValueOrDefault(Show_Note_Request_Hint_ID, Show_Note_Request_Hint_Default); }
-            set { AppSettings.AddOrUpdateValue(Show_Note_Request_Hint_ID, value); }
+            get { return Preferences.Default.Get(Show_Note_Request_Hint_ID, Show_Note_Request_Hint_Default); }
+            set { Preferences.Default.Set(Show_Note_Request_Hint_ID, value); }
         }
 
         const string Show_Progress_Bar_ID = "Show_Progress_Bar_Flag";
@@ -298,8 +286,8 @@ namespace MusicTrainer2
 
         static public bool Show_Progress_Bar_Advanced
         {
-            get { return AppSettings.GetValueOrDefault(Show_Progress_Bar_ID, Show_Progress_Bar_Default); }
-            set { AppSettings.AddOrUpdateValue(Show_Progress_Bar_ID, value); }
+            get { return Preferences.Default.Get(Show_Progress_Bar_ID, Show_Progress_Bar_Default); }
+            set { Preferences.Default.Set(Show_Progress_Bar_ID, value); }
         }
 
         static public readonly int Minimum_Timeout_Limit = 1;
@@ -310,8 +298,8 @@ namespace MusicTrainer2
 
         static public int Timeout_Limit
         {
-            get { return AppSettings.GetValueOrDefault(Timeout_Limit_ID, Timeout_Limit_Default); }
-            set { AppSettings.AddOrUpdateValue(Timeout_Limit_ID, value); }
+            get { return Preferences.Default.Get(Timeout_Limit_ID, Timeout_Limit_Default); }
+            set { Preferences.Default.Set(Timeout_Limit_ID, value); }
         }
 
         const double Default_Music_Line_Separation_Portrait_iOS = 0.03;
@@ -322,8 +310,8 @@ namespace MusicTrainer2
         const string Music_Line_Separation_Portrait_ID = "Music_Line_Separaton_Portrait";
         static public double Music_Line_Separation_Portrait
         {
-            get { return AppSettings.GetValueOrDefault(Music_Line_Separation_Portrait_ID, Global_Functions.OnDevice(Default_Music_Line_Separation_Portrait_iOS, Default_Music_Line_Separation_Portrait_Android, Default_Music_Line_Separation_Portrait_UWP)); }
-            set { AppSettings.AddOrUpdateValue(Music_Line_Separation_Portrait_ID, value); }
+            get { return Preferences.Default.Get(Music_Line_Separation_Portrait_ID, Global_Functions.OnDevice(Default_Music_Line_Separation_Portrait_iOS, Default_Music_Line_Separation_Portrait_Android, Default_Music_Line_Separation_Portrait_UWP)); }
+            set { Preferences.Default.Set(Music_Line_Separation_Portrait_ID, value); }
         }
 
         const double Default_Music_Line_Separation_Landscape_iOS = 0.03;
@@ -333,15 +321,15 @@ namespace MusicTrainer2
         const string Music_Line_Separation_Landscape_ID = "Music_Line_Separaton_Landscape";
         static public double Music_Line_Separation_Landscape
         {
-            get { return AppSettings.GetValueOrDefault(Music_Line_Separation_Landscape_ID, Global_Functions.OnDevice(Default_Music_Line_Separation_Landscape_iOS, Default_Music_Line_Separation_Landscape_Android, Default_Music_Line_Separation_Landscape_UWP)); }
-            set { AppSettings.AddOrUpdateValue(Music_Line_Separation_Landscape_ID, value); }
+            get { return Preferences.Default.Get(Music_Line_Separation_Landscape_ID, Global_Functions.OnDevice(Default_Music_Line_Separation_Landscape_iOS, Default_Music_Line_Separation_Landscape_Android, Default_Music_Line_Separation_Landscape_UWP)); }
+            set { Preferences.Default.Set(Music_Line_Separation_Landscape_ID, value); }
         }
 
         const string Song_Count_ID = "Song_Count";
         static public int Song_Count
         {
-            get { return AppSettings.GetValueOrDefault(Song_Count_ID, 0); }
-            set { AppSettings.AddOrUpdateValue(Song_Count_ID, value); }
+            get { return Preferences.Default.Get(Song_Count_ID, 0); }
+            set { Preferences.Default.Set(Song_Count_ID, value); }
         }
 
         public const string Song_Title_ID = "Song_Title_";
@@ -357,7 +345,7 @@ namespace MusicTrainer2
 
         static CultureInfo Get_Closest_Culture()
         {
-            CultureInfo mSystem_Culture = DependencyService.Get<ILocalize>().GetCurrentCultureInfo();
+            CultureInfo mSystem_Culture = IPlatformApplication.Current.Services.GetService<ILocalize>().GetCurrentCultureInfo();
 
             string[] mLanguage_Info = mSystem_Culture.Name.Split('-');
 
@@ -386,7 +374,6 @@ namespace MusicTrainer2
         {
             Current_Key = Default_Key_As_Int;
 
-            Advertising_Enabled_Advanced = Advertising_Enabled_Default;
             //
             // If the user's system is running one of our supported languages, use it
             //
@@ -497,13 +484,13 @@ namespace MusicTrainer2
             for (int i = 0; i < Song_Count; i++)
             {
                 Song mSong = new Song(
-                    AppSettings.GetValueOrDefault(Song_Title_ID + i.ToString(Song_Index_Format_String), string.Empty),
-                    AppSettings.GetValueOrDefault(Song_File_Name_ID + i.ToString(Song_Index_Format_String), string.Empty),
-                     AppSettings.GetValueOrDefault(Song_Repeat_ID + i.ToString(Song_Index_Format_String), false),
-                    AppSettings.GetValueOrDefault(Song_BPM_ID + i.ToString(Song_Index_Format_String), Song._Use_Original_BPM),
-                    AppSettings.GetValueOrDefault(Song_Category_ID + i.ToString(Song_Index_Format_String), Song._Default_Category),
-                    AppSettings.GetValueOrDefault(Song_Genre_ID + i.ToString(Song_Index_Format_String), Song._Default_Genre),
-                    AppSettings.GetValueOrDefault(Song_Instruments_ID + i.ToString(Song_Index_Format_String), Song._Default_Instrument)
+                    Preferences.Default.Get(Song_Title_ID + i.ToString(Song_Index_Format_String), string.Empty),
+                    Preferences.Default.Get(Song_File_Name_ID + i.ToString(Song_Index_Format_String), string.Empty),
+                     Preferences.Default.Get(Song_Repeat_ID + i.ToString(Song_Index_Format_String), false),
+                    Preferences.Default.Get(Song_BPM_ID + i.ToString(Song_Index_Format_String), Song._Use_Original_BPM),
+                    Preferences.Default.Get(Song_Category_ID + i.ToString(Song_Index_Format_String), Song._Default_Category),
+                    Preferences.Default.Get(Song_Genre_ID + i.ToString(Song_Index_Format_String), Song._Default_Genre),
+                    Preferences.Default.Get(Song_Instruments_ID + i.ToString(Song_Index_Format_String), Song._Default_Instrument)
 
                 );
 
@@ -563,10 +550,10 @@ namespace MusicTrainer2
             Debug.WriteLineIf(mLocal_Debug, "Repeat : " + Song_Repeat_ID + mSong._Song_Index.ToString(Song_Index_Format_String) + " " + mSong._Repeat_Song);
             Debug.WriteLineIf(mLocal_Debug, "BPM : " + Song_BPM_ID + mSong._Song_Index.ToString(Song_Index_Format_String) + " " + mSong._Active_BPM);
 
-            AppSettings.AddOrUpdateValue(Song_Title_ID + mSong._Song_Index.ToString(Song_Index_Format_String), mSong._Song_Title);
-            AppSettings.AddOrUpdateValue(Song_File_Name_ID + mSong._Song_Index.ToString(Song_Index_Format_String), mSong._Song_File_Name);
-            AppSettings.AddOrUpdateValue(Song_Repeat_ID + mSong._Song_Index.ToString(Song_Index_Format_String), mSong._Repeat_Song);
-            AppSettings.AddOrUpdateValue(Song_BPM_ID + mSong._Song_Index.ToString(Song_Index_Format_String), mSong._Active_BPM);
+            Preferences.Default.Set(Song_Title_ID + mSong._Song_Index.ToString(Song_Index_Format_String), mSong._Song_Title);
+            Preferences.Default.Set(Song_File_Name_ID + mSong._Song_Index.ToString(Song_Index_Format_String), mSong._Song_File_Name);
+            Preferences.Default.Set(Song_Repeat_ID + mSong._Song_Index.ToString(Song_Index_Format_String), mSong._Repeat_Song);
+            Preferences.Default.Set(Song_BPM_ID + mSong._Song_Index.ToString(Song_Index_Format_String), mSong._Active_BPM);
 
             mSong._Song_Changed = false;
         }
@@ -583,7 +570,6 @@ namespace MusicTrainer2
         {
             Allow_Complex_Notes_Advanced = Allow_Complex_Notes_Advanced_After_Trial;
             Show_Instrument_Advanced = Show_Instrument_After_Trial;
-            Advertising_Enabled_Advanced = Advertising_Enabled_After_Trial;
 
             Show_Played_Note_Advanced = Show_Played_Note_Advanced_After_Trial;
             Show_Progress_Bar_Advanced = Show_Progress_Bar_After_Trial;

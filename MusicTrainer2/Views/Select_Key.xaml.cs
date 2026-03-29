@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics;
 using MusicTrainer2.Constants;
-using Xamarin.Forms;
+using Microsoft.Maui; using Microsoft.Maui.Controls; using Microsoft.Maui.Graphics;
 
 namespace MusicTrainer2
 {
@@ -25,6 +25,8 @@ namespace MusicTrainer2
 		public Select_Key( )
         {
             InitializeComponent();
+
+            xBack_Button.Clicked += async (s, e) => await Navigation.PopAsync();
 
             Create_Grid();
 
@@ -101,7 +103,7 @@ namespace MusicTrainer2
 
             for (int i = 0; i < Key_Buttons.Length; i++)
             {
-                mGrid.Children.Add(Key_Buttons[i], mColumn, mRow);
+                mGrid.Add(Key_Buttons[i], mColumn, mRow);
 
                 mColumn =  (mColumn + 1) % mColumns;
                 if (mColumn == 0)
@@ -118,7 +120,7 @@ namespace MusicTrainer2
         {
             Button mButton = new Button()
             {
-                Image = Global_Functions.Image_Location + mImage,
+                ImageSource = Global_Functions.Image_Location + mImage,
                 BorderWidth = Numeric_Definitions.Default_Button_Border_Width,
                 BorderColor = Structure_Definitions.Button_Border_Color,
                 BackgroundColor = Structure_Definitions.Default_Button_Background_Color

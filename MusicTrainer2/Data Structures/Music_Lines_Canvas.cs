@@ -1,9 +1,13 @@
 ﻿using System;
 using SkiaSharp;
-using SkiaSharp.Views.Forms;
+using SkiaSharp.Views.Maui;
+using SkiaSharp.Views.Maui.Controls;
 using System.IO;
 using System.Reflection;
-using Xamarin.Forms;
+using Microsoft.Maui;
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.Graphics;
+using Microsoft.Maui.Dispatching;
 using System.Diagnostics;
 using System.Collections.Generic;
 using MusicTrainer2.Constants;
@@ -53,7 +57,7 @@ namespace MusicTrainer2
 
         const int _No_Highlighting = -1;
         const float _Highlight_Relative_Padding = 0.15f; // relative to the Note's width
-        static SKColor _Highlight__Border_Color = Color.Yellow.ToSKColor();
+        static SKColor _Highlight__Border_Color = Colors.Yellow.ToSKColor();
 
         float _Highlight_Stroke_Width => _Music_Lines_Stroke_Width;
         //const int _Highlight_Stroke_Width_Small = 1;
@@ -116,7 +120,7 @@ namespace MusicTrainer2
         const float _Arc_Relative_Vertical_Padding = 0.0f; // relative to section separation
         const float _Arc_Relative_Height = 1.0f; // relative to section separator
 
-        static SKColor _Arc_Color = Color.Black.ToSKColor();
+        static SKColor _Arc_Color = Colors.Black.ToSKColor();
 
         int _Arc_Stroke_Width => Boolean_Definitions.Large_Screen ? // HomePage._Our_Screen_Format == HomePage._Screen_Sizes.Large ?
                                          _Arc_Stroke_Width_Large : _Arc_Stroke_Width_Small;
@@ -134,7 +138,7 @@ namespace MusicTrainer2
         const int _Arc_Stroke_Width_Small_Android = 1;
         const int _Arc_Stroke_Width_Small_UWP = 1;
 
-        static SKColor _Dot_Color = Color.Black.ToSKColor();
+        static SKColor _Dot_Color = Colors.Black.ToSKColor();
 
         const float _Vertical_Bar_Absolute_Side_Padding = 10; // pixels
         static float _Vertical_Bar_Absolute_Width => Boolean_Definitions.Large_Screen ? // HomePage._Our_Screen_Format == HomePage._Screen_Sizes.Large ?
@@ -150,7 +154,7 @@ namespace MusicTrainer2
         const float _Vertical_Bar_Width_UWP_Large = 2;
         const float _Vertical_Bar_Width_UWP_Small = 1;
 
-        static SKColor _Vertical_Bar_Color = Color.Black.ToSKColor();
+        static SKColor _Vertical_Bar_Color = Colors.Black.ToSKColor();
 
         static SKBitmap[] _Note_Bitmap_Files = new SKBitmap[Enum.GetNames(typeof(Note_Information.Note_Lengths)).Length];
         static SKBitmap[] _Rest_Bitmap_Files = new SKBitmap[Enum.GetNames(typeof(Note_Information.Note_Lengths)).Length];
@@ -165,10 +169,10 @@ namespace MusicTrainer2
 
         const float _Note_Relative_Height = 0.8f;
         const float _Note_Aspect_Ratio = 1;
-        static SKColor _Note_Color = Color.Black.ToSKColor();
-        static SKColor _Success_Note_Color = Color.Green.ToSKColor();
-        static SKColor _Failed_Note_Color = Color.Red.ToSKColor();
-        static SKColor _Time_Signature_Color = Color.Black.ToSKColor();
+        static SKColor _Note_Color = Colors.Black.ToSKColor();
+        static SKColor _Success_Note_Color = Colors.Green.ToSKColor();
+        static SKColor _Failed_Note_Color = Colors.Red.ToSKColor();
+        static SKColor _Time_Signature_Color = Colors.Black.ToSKColor();
         const float _Note_Relative_Side_Padding = 0.5f; // as percent of Note width
 
         const float _Time_Signature_Padding = 5; // absolute pixels
@@ -195,13 +199,13 @@ namespace MusicTrainer2
         const float _Note_Hint_Radius_Expander_UWP = 2.0f;
 
         const string _Note_Hint_Wide_Text = "A#5";
-        static SKColor _Hint_Text_Color = Color.Black.ToSKColor();
-        static SKColor _Hint_Circle_Color = Color.LightGray.ToSKColor();
-        static SKColor _Timing_Bar_Color = Color.Black.ToSKColor();
-        static SKColor _Played_Note_Color_Good = Color.Green.ToSKColor();
-        static SKColor _Played_Note_Color_Bad = Color.Red.ToSKColor();
+        static SKColor _Hint_Text_Color = Colors.Black.ToSKColor();
+        static SKColor _Hint_Circle_Color = Colors.LightGrey.ToSKColor();
+        static SKColor _Timing_Bar_Color = Colors.Black.ToSKColor();
+        static SKColor _Played_Note_Color_Good = Colors.Green.ToSKColor();
+        static SKColor _Played_Note_Color_Bad = Colors.Red.ToSKColor();
 
-        //static Color[] _Temp_Timing_Bar_Color = { Color.Blue, Color.Red };
+        //static Color[] _Temp_Timing_Bar_Color = { Colors.Blue, Colors.Red };
 
         SKPaint _Note_Paint;
         SKPaint _Note_Modifier_Paint;
@@ -347,8 +351,8 @@ namespace MusicTrainer2
         const float _Countdown_Relative_Horizontal_Position = 0.75f;
         const float _Countdown_Relative_Vertical_Position = 0.5f;
 
-        static SKColor _Countdown_Color = Color.Black.ToSKColor();
-        static SKColor _Countdown_Circle_Color = Color.Pink.ToSKColor();
+        static SKColor _Countdown_Color = Colors.Black.ToSKColor();
+        static SKColor _Countdown_Circle_Color = Colors.Pink.ToSKColor();
 
         static int _Coundown_Number;
 
@@ -368,7 +372,7 @@ namespace MusicTrainer2
         const float _Music_Lines_Stroke_Width_Large_UWP = 1;
 
         SKPaint _Music_Lines_Paint;
-        SKColor _Music_Lines_Color = Color.Black.ToSKColor();
+        SKColor _Music_Lines_Color = Colors.Black.ToSKColor();
         static SKImageInfo _Image_Info;
 
         public static float _Canvas_Width => _Image_Info.Width;
@@ -677,7 +681,7 @@ namespace MusicTrainer2
 		{
             _Timing_Bar_Running = true;
 			// check periodically to see if we have new audio data to process
-            Device.StartTimer(TimeSpan.FromSeconds(_Timer_Bar_Processing_Frequency), Update_Timing_Bar);
+            Application.Current.Dispatcher.StartTimer(TimeSpan.FromSeconds(_Timer_Bar_Processing_Frequency), Update_Timing_Bar);
 		}
 
         public void Stop_Timing_Bar()
